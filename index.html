@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>경동나비엔 광고 대시보드</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- 사이드바 -->
+  <aside class="sidebar">
+    <div class="logo">
+      <span class="logo-mark">KN</span>
+      <span class="logo-text">경동나비엔</span>
+    </div>
+    <nav class="nav">
+      <a class="nav-item active" data-section="overview" href="#">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        전체 요약
+      </a>
+      <a class="nav-item" data-section="daily" href="#">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        일별 추이
+      </a>
+      <a class="nav-item" data-section="campaign" href="#">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        캠페인별
+      </a>
+      <a class="nav-item" data-section="conversion" href="#">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        전환 분석
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="period-selector">
+        <span class="period-label">기간</span>
+        <div class="period-btns">
+          <button class="period-btn active" data-days="7">7일</button>
+          <button class="period-btn" data-days="14">14일</button>
+          <button class="period-btn" data-days="30">30일</button>
+        </div>
+      </div>
+      <div class="last-updated" id="lastUpdated">불러오는 중...</div>
+    </div>
+  </aside>
+
+  <!-- 메인 컨텐츠 -->
+  <main class="main">
+
+    <!-- 로딩 오버레이 -->
+    <div class="loading-overlay" id="loadingOverlay">
+      <div class="loading-spinner"></div>
+      <p>데이터 불러오는 중...</p>
+    </div>
+
+    <!-- 섹션: 전체 요약 -->
+    <section class="section active" id="section-overview">
+      <div class="section-header">
+        <h1 class="section-title">전체 요약</h1>
+        <span class="section-badge" id="overviewBadge">7일</span>
+      </div>
+
+      <!-- KPI 카드 그리드 -->
+      <div class="kpi-grid">
+        <div class="kpi-card accent">
+          <div class="kpi-label">총 광고비</div>
+          <div class="kpi-value" id="kpiCost">—</div>
+          <div class="kpi-sub">VAT 포함</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">ROAS</div>
+          <div class="kpi-value" id="kpiRoas">—</div>
+          <div class="kpi-sub">광고비 대비 매출</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">총 매출</div>
+          <div class="kpi-value" id="kpiRevenue">—</div>
+          <div class="kpi-sub">구매완료 기준</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">구매 전환수</div>
+          <div class="kpi-value" id="kpiPurchases">—</div>
+          <div class="kpi-sub">건</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">클릭수</div>
+          <div class="kpi-value" id="kpiClicks">—</div>
+          <div class="kpi-sub" id="kpiCtr">CTR —%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">노출수</div>
+          <div class="kpi-value" id="kpiImpressions">—</div>
+          <div class="kpi-sub" id="kpiCpc">CPC —원</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">회원가입</div>
+          <div class="kpi-value" id="kpiSignups">—</div>
+          <div class="kpi-sub">건</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">소식구독</div>
+          <div class="kpi-value" id="kpiSubscribes">—</div>
+          <div class="kpi-sub">건</div>
+        </div>
+      </div>
+
+      <!-- 미니 차트 -->
+      <div class="chart-row">
+        <div class="chart-card wide">
+          <div class="chart-card-header">
+            <span class="chart-card-title">광고비 / 매출 추이</span>
+          </div>
+          <canvas id="overviewChart" height="90"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <span class="chart-card-title">전환 구성</span>
+          </div>
+          <canvas id="convDonut" height="180"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- 섹션: 일별 추이 -->
+    <section class="section" id="section-daily">
+      <div class="section-header">
+        <h1 class="section-title">일별 추이</h1>
+        <span class="section-badge" id="dailyBadge">7일</span>
+      </div>
+      <div class="chart-stack">
+        <div class="chart-card full">
+          <div class="chart-card-header">
+            <span class="chart-card-title">일별 광고비</span>
+          </div>
+          <canvas id="dailyCostChart" height="80"></canvas>
+        </div>
+        <div class="chart-card full">
+          <div class="chart-card-header">
+            <span class="chart-card-title">일별 클릭수 / 노출수</span>
+          </div>
+          <canvas id="dailyClickChart" height="80"></canvas>
+        </div>
+        <div class="chart-card full">
+          <div class="chart-card-header">
+            <span class="chart-card-title">일별 ROAS (%)</span>
+          </div>
+          <canvas id="dailyRoasChart" height="80"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- 섹션: 캠페인별 -->
+    <section class="section" id="section-campaign">
+      <div class="section-header">
+        <h1 class="section-title">캠페인별 성과</h1>
+        <span class="section-badge" id="campaignBadge">7일</span>
+      </div>
+      <div class="table-card">
+        <table class="data-table" id="campaignTable">
+          <thead>
+            <tr>
+              <th>캠페인명</th>
+              <th>유형</th>
+              <th class="num">광고비</th>
+              <th class="num">클릭수</th>
+              <th class="num">CTR</th>
+              <th class="num">CPC</th>
+              <th class="num">구매</th>
+              <th class="num">매출</th>
+              <th class="num">ROAS</th>
+            </tr>
+          </thead>
+          <tbody id="campaignTableBody">
+            <tr><td colspan="9" class="empty">데이터 없음</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 섹션: 전환 분석 -->
+    <section class="section" id="section-conversion">
+      <div class="section-header">
+        <h1 class="section-title">전환 분석</h1>
+        <span class="section-badge" id="conversionBadge">7일</span>
+      </div>
+      <div class="conv-grid">
+        <div class="conv-card" id="convSignup">
+          <div class="conv-icon">👤</div>
+          <div class="conv-label">회원가입</div>
+          <div class="conv-value">—</div>
+        </div>
+        <div class="conv-card" id="convLead">
+          <div class="conv-icon">📋</div>
+          <div class="conv-label">신청완료</div>
+          <div class="conv-value">—</div>
+        </div>
+        <div class="conv-card" id="convSubscribe">
+          <div class="conv-icon">🔔</div>
+          <div class="conv-label">소식구독</div>
+          <div class="conv-value">—</div>
+        </div>
+        <div class="conv-card highlight" id="convPurchase">
+          <div class="conv-icon">🛍️</div>
+          <div class="conv-label">구매완료</div>
+          <div class="conv-value">—</div>
+        </div>
+      </div>
+      <div class="chart-card full" style="margin-top:20px">
+        <div class="chart-card-header">
+          <span class="chart-card-title">전환 유형별 매출 기여</span>
+        </div>
+        <canvas id="convRevenueChart" height="80"></canvas>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="dashboard.js"></script>
+</body>
+</html>
